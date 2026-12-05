@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fdc921">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kavacham">
 <title>Kavacham.in – Digital Drishti Shield</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap">
 <style>
@@ -104,7 +111,7 @@ details p{margin:8px 0 0;color:var(--mute)}
 <h1>Share your happy moments with a digital drishti shield.</h1>
 <p class="muted">Families across India put a little black dot on a baby’s cheek for luck. Now your reels, new car photos and shop launches can wear one too. A cheerful folk-art overlay, refreshed every month, for ₹49 or less.</p>
 <div class="aud"><span>Creators</span><span>New car or home owners</span><span>Parents</span><span>Small online shops</span></div>
-<a class="btn" href="#tool">Shield a photo free</a> &nbsp; <a class="btn ghost" href="#plans">See ₹ plans</a>
+<a class="btn" href="#tool">Shield a photo free</a> &nbsp; <a class="btn ghost" href="#plans">See ₹ plans</a> &nbsp; <button class="btn ghost" id="install" hidden>Install app</button>
 </div>
 <svg class="eye" viewBox="0 0 340 340" role="img" aria-label="Drishti emblem">
 <circle cx="170" cy="170" r="160" fill="#fdc921"/>
@@ -226,7 +233,7 @@ details p{margin:8px 0 0;color:var(--mute)}
 /* ============ Helpers ============ */
 const $ = id => document.getElementById(id);
 const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1800)}
+function toast(t,ms=1800){const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),ms)}
 async function copy(text){
   try{await navigator.clipboard.writeText(text)}catch(e){
     const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();
@@ -426,7 +433,7 @@ document.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>{
    Leave both blank to run in demo mode: no login, nothing locked.
    Plans: free 2 downloads/month, basic 10/month, pro and annual unlimited + Moon motif + name tag. */
 const SUPABASE_URL='https://aodgcbpjzjmzxbcmujsg.supabase.co', SUPABASE_ANON_KEY='sb_publishable_fQ7uxU3ZTz0LcXqXOeF0SQ_C7LOWb0Z';
-const demo=!(SUPABASE_URL&&SUPABASE_ANON_KEY&&window.supabase);
+const demo=!(SUPABASE_URL&&SUPABASE_ANON_KEY);
 let sb=null,user=null,plan='free',skipGate=false;
 const isPro=()=>demo||plan==='pro'||plan==='annual';
 function applyPlanUI(){
@@ -444,7 +451,7 @@ async function loadPlan(){
   }
   applyPlanUI();
 }
-if(!demo){
+if(!demo&&window.supabase){
   sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
   // setTimeout avoids calling Supabase from inside its own auth callback
   sb.auth.onAuthStateChange((_e,s)=>{user=s?s.user:null;setTimeout(async()=>{await loadPlan();if(user&&$('auth').open)$('auth').close()},0)});
@@ -458,6 +465,7 @@ $('sendLink').addEventListener('click',async()=>{
   const email=$('email').value.trim();
   if(!/^\S+@\S+\.\S+$/.test(email)){$('authMsg').textContent='Enter a valid email address.';return}
   $('authMsg').textContent='Sending…';
+  if(!sb){$('authMsg').textContent='Could not connect. Check your internet and try again.';return}
   const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});
   $('authMsg').textContent=error?'Could not send the link: '+error.message:'Check your inbox for the login link.';
 });
@@ -483,6 +491,24 @@ $('theme').addEventListener('click',()=>{
 /* ============ Dialog controls ============ */
 document.addEventListener('click',e=>{if(e.target.closest('[data-close]'))e.target.closest('dialog').close()});
 $('openTerms').onclick=e=>{e.preventDefault();$('terms').showModal()};
+
+/* ============ Installable app (PWA) ============
+   Android/desktop Chrome and Edge fire beforeinstallprompt; iPhone Safari has no prompt,
+   so we show the Add to Home Screen hint instead. */
+if('serviceWorker' in navigator && location.protocol==='https:'){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+let installEvt=null;
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+if(!standalone){
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;$('install').hidden=false});
+  if(/iphone|ipad|ipod/i.test(navigator.userAgent))$('install').hidden=false;
+}
+$('install').addEventListener('click',async()=>{
+  if(installEvt){installEvt.prompt();await installEvt.userChoice;installEvt=null;$('install').hidden=true}
+  else toast('Tap the Share icon, then Add to Home Screen',5000);
+});
+window.addEventListener('appinstalled',()=>{$('install').hidden=true;toast('App installed')});
 </script>
 
 <!--
