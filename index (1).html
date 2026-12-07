@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fdc921">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kavacham">
+<title>Kavacham.in – Digital Drishti Shield</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap">
+<style>
+/* ---------- Tokens (dark default, light variant) ---------- */
+/* Sunny yellow + warm white + charcoal: bright, friendly, optimistic */
+:root{--bg:#ffffff;--bg2:#f7f7f5;--ink:#1d1d1f;--mute:#5f5f66;--gold:#fdc921;--link:#9a5b00;--red:#d9480f;--line:#e8e6df;--on-gold:#1f1a12;
+color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+/* Light theme is the default. Night mode only when the person taps the toggle. */
+:root[data-theme="dark"]{--bg:#17130a;--bg2:#251e0c;--ink:#fff6dc;--mute:#cbbf9c;--link:#ffd84d;--red:#ff8a5c;--line:#4d4217;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.65 Poppins,system-ui,sans-serif}
+h1,h2,h3{font-family:Poppins,system-ui,sans-serif;line-height:1.2;margin:0 0 .5em}
+h1{font-size:clamp(2rem,6vw,3.6rem);font-weight:800}
+h2{font-size:clamp(1.5rem,4vw,2.2rem);font-weight:800}
+h3{font-size:1.15rem}
+a{color:var(--link)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+section{padding:64px 0}
+.btn{display:inline-block;border:0;border-radius:999px;padding:12px 24px;font:600 1rem Poppins,sans-serif;cursor:pointer;background:var(--gold);color:var(--on-gold);text-decoration:none}
+.btn.ghost{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.muted{color:var(--mute)}
+[hidden]{display:none!important}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:10px;padding-bottom:10px}
+.bar .links{display:none}.bar .acts{display:flex;gap:8px;align-items:center}
+@media(min-width:700px){.bar .links{display:block}.bar .links a{margin-right:18px;text-decoration:none;font-weight:500;color:var(--ink)}}
+.logo{font:800 1.3rem Poppins,sans-serif}
+/* Hero */
+.hero{display:grid;gap:40px;align-items:center;padding-top:24px}
+@media(min-width:800px){.hero{grid-template-columns:1.2fr .8fr}}
+.mal{color:var(--link);font-weight:600;font-size:1.05rem;margin:0 0 8px}
+.eye{width:100%;max-width:340px;margin:auto;display:block}
+.eye .p{transform-origin:170px 170px;animation:spin 40s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.eye .p{animation:none}html{scroll-behavior:auto}}
+.aud{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.aud span{border:1px solid var(--line);border-radius:999px;padding:3px 14px;font-size:.92rem}
+/* Generator */
+.gen{display:grid;gap:24px}
+@media(min-width:860px){.gen{grid-template-columns:1fr 340px}}
+.stage{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:12px}
+canvas{width:100%;height:auto;display:block;border-radius:8px;background:#000}
+.ctl{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:12px;align-content:start}
+label{display:grid;gap:4px;font-size:.92rem;color:var(--mute)}
+input[type=text],input[type=email],input[type=file],select{width:100%;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+input[type=range]{width:100%;accent-color:var(--gold)}
+.drop{border:1px dashed var(--gold);border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:.9rem;background:var(--bg2)}
+.chk{display:flex;gap:8px;align-items:center;color:var(--ink)}
+.drop-badge{display:flex;gap:12px;align-items:center;margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--bg2);border:1px solid var(--line)}
+.snip{margin-top:28px;display:grid;gap:16px}
+@media(min-width:700px){.snip{grid-template-columns:1fr 1fr}}
+textarea{width:100%;min-height:150px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px;font:13px/1.4 ui-monospace,Menlo,monospace}
+.prev{border:1px dashed var(--line);border-radius:10px;padding:24px;display:grid;place-items:center;background:#fff}
+/* Pricing */
+.plans{display:grid;gap:18px}
+@media(min-width:800px){.plans{grid-template-columns:repeat(3,1fr)}}
+.plan{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:6px}
+.plan.hot{border:2px solid var(--gold)}
+.price{font:800 2.2rem Poppins,sans-serif}
+.price small{font:400 .95rem Poppins,sans-serif;color:var(--mute)}
+.plan ul{padding-left:18px;margin:8px 0 16px;flex:1}
+.tag{align-self:flex-start;background:var(--gold);color:var(--on-gold);border-radius:999px;font-size:.8rem;padding:1px 12px;font-weight:700}
+/* Cards */
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:20px}
+.hook{font-style:italic;border-left:3px solid var(--red);padding-left:10px;margin:10px 0;font-size:.95rem}
+.small{font-size:.85rem;padding:6px 14px}
+/* Footer + modals */
+footer{border-top:1px solid var(--line);padding:36px 0 48px;font-size:.9rem}
+.disc{border:1.5px solid var(--red);border-radius:12px;padding:16px 18px;margin-bottom:20px}
+dialog{background:var(--bg);color:var(--ink);border:1px solid var(--gold);border-radius:16px;max-width:460px;width:calc(100% - 32px);padding:24px}
+dialog::backdrop{background:rgba(5,4,15,.75)}
+.demo{background:var(--red);color:#fff;border-radius:6px;padding:2px 10px;font-size:.8rem;font-weight:700}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--gold);color:var(--on-gold);padding:8px 18px;border-radius:999px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+.trust{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.trust div{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px 16px;font-size:.92rem}
+details{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:600}
+details p{margin:8px 0 0;color:var(--mute)}
+.dz{display:grid;place-items:center;text-align:center;gap:2px;border:2px dashed var(--gold);border-radius:12px;padding:20px 12px;background:var(--bg);color:var(--ink);cursor:pointer;position:relative}
+.dz small{color:var(--mute)}
+.dz input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.dz:focus-within{outline:3px solid var(--gold);outline-offset:2px}
+.dz.over,.stage.over{background:var(--bg2);outline:3px dashed var(--gold)}
+@media(max-width:520px){.bar .acts a.btn{display:none}}
+</style>
+</head>
+<body>
+<nav class="top"><div class="wrap bar"><span class="logo">Kavacham<span style="color:var(--link)">.in</span></span>
+<span class="links"><a href="#tool">Generator</a><a href="#plans">Plans</a><a href="#faq">FAQ</a><a href="#legal">Legal</a></span>
+<span class="acts"><button class="btn ghost small" id="login">Log in</button><button class="btn ghost small" id="theme" aria-label="Switch between day and night theme">Day</button><a class="btn small" href="#tool">Try free</a></span></div></nav>
+<div class="wrap">
+
+<header class="hero">
+<div>
+<p class="mal">Good vibes for every good moment</p>
+<h1>Share your happy moments with a digital drishti shield.</h1>
+<p class="muted">Families across India put a little black dot on a baby’s cheek for luck. Now your reels, new car photos and shop launches can wear one too. A cheerful folk-art overlay, refreshed every month, for ₹49 or less.</p>
+<div class="aud"><span>Creators</span><span>New car or home owners</span><span>Parents</span><span>Small online shops</span></div>
+<a class="btn" href="#tool">Shield a photo free</a> &nbsp; <a class="btn ghost" href="#plans">See ₹ plans</a> &nbsp; <button class="btn ghost" id="install" hidden>Install app</button>
+</div>
+<svg class="eye" viewBox="0 0 340 340" role="img" aria-label="Drishti emblem">
+<circle cx="170" cy="170" r="160" fill="#fdc921"/>
+<g class="p" stroke="#1f1a12" stroke-width="2.5" fill="none">
+<path d="M170 20 L190 150 L320 170 L190 190 L170 320 L150 190 20 170 150 150Z"/>
+<path d="M170 50 L270 170 L170 290 L70 170Z" stroke="#d9480f"/></g>
+<circle cx="170" cy="170" r="58" fill="#1f1a12" stroke="#fff6dc" stroke-width="4"/>
+<circle cx="170" cy="170" r="22" fill="#fff6dc"/><circle cx="170" cy="170" r="11" fill="#1f1a12"/>
+</svg>
+</header>
+</div>
+
+<section style="padding:8px 0 24px"><div class="wrap trust">
+<div><strong>Private by design</strong><br><span class="muted">Your photos never leave your browser.</span></div>
+<div><strong>Start free, no card</strong><br><span class="muted">A free account includes 2 downloads a month.</span></div>
+<div><strong>Cancel any time</strong><br><span class="muted">Plans from ₹49 a month, no lock-in.</span></div>
+</div></section>
+
+<section id="tool"><div class="wrap">
+<h2>Digital Kavacham generator</h2>
+<p class="muted">Upload a photo, pick a motif, place it, download it. Everything runs in your browser; nothing is uploaded.</p>
+<div class="gen">
+<div class="stage"><canvas id="cv" width="800" height="800" aria-label="Preview of your shielded image"></canvas></div>
+<div class="ctl">
+<label class="dz" id="dz"><strong>Drag and drop your photo here</strong><small>or click to browse</small><input type="file" id="file" accept="image/*" aria-label="Upload an image"></label>
+<label>Motif<select id="motif">
+<option value="dot">Classic Drishti Dot</option>
+<option value="folk">Folk Kavacham Emblem</option>
+<option value="chakra">Chakra Minimal</option>
+<option value="moon">Moon Edition (New Moon / Full Moon)</option></select></label>
+<label>Position<select id="pos">
+<option value="tr">Top right</option><option value="tl">Top left</option>
+<option value="br">Bottom right</option><option value="bl">Bottom left</option><option value="c">Center</option></select></label>
+<label>Size <input type="range" id="size" min="8" max="45" value="20"></label>
+<label>Opacity <input type="range" id="op" min="20" max="100" value="85"></label>
+<label>Name or brand tag<input type="text" id="name" maxlength="28" placeholder="e.g. Anu’s Bakes"></label>
+<label class="chk"><input type="checkbox" id="stamp" checked> Add “Protected” badge stamp</label>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="dl">Download PNG</button><button class="btn ghost" id="share">Share photo</button></div>
+
+</div></div>
+
+<div class="drop-badge" aria-live="polite">
+<svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" fill="#fdc921" stroke="#1f1a12" stroke-width="2"/><path d="M28 10a13 13 0 1 0 0 24 10 10 0 0 1 0-24z" fill="#1f1a12"/></svg>
+<div><strong id="dropTitle"></strong><br><span class="muted" id="dropSub"></span></div>
+<span class="demo" style="margin-left:auto">SAMPLE</span>
+</div>
+
+<div class="snip">
+<div class="card"><h3>Shop “Protected Badge” snippet</h3>
+<label>Shop name<input type="text" id="shop" value="Your Shop" maxlength="28"></label>
+<textarea id="code" readonly aria-label="Badge HTML"></textarea>
+<button class="btn small" id="copyCode" style="margin-top:8px">Copy HTML</button></div>
+<div class="card"><h3>Badge preview</h3><div class="prev" id="bprev"></div></div>
+</div>
+</div></section>
+
+<section id="plans" style="background:var(--bg2)"><div class="wrap">
+<h2>Micro plans, cancel any time</h2>
+<p class="muted">Less than a cup of chai a week. Prices include GST in this demo.</p>
+<div class="plans">
+<div class="plan"><h3>Basic</h3><div class="price">₹49<small> / month</small></div><span class="muted">₹29 intro offer for the first month</span>
+<ul><li>10 post or story shields a month</li><li>Standard stickers and watermarks</li><li>Basic generator access</li></ul>
+<button class="btn ghost" data-plan="Basic|₹49 / month">Start Basic</button></div>
+<div class="plan hot"><span class="tag">Most chosen</span><h3>Pro Unlimited</h3><div class="price">₹99<small> / month</small></div>
+<ul><li>Unlimited shields and stickers</li><li>Custom name and brand stamps</li><li>Profile badges</li><li>Monthly festival and moon-phase drops</li></ul>
+<button class="btn" data-plan="Pro Unlimited|₹99 / month">Start Pro</button></div>
+<div class="plan"><h3>Annual Pass</h3><div class="price">₹399<small> / year</small></div><span class="muted">About ₹33 a month</span>
+<ul><li>Everything in Pro for 12 months</li><li>Exclusive launch and annual badges</li><li>Pay once, no monthly renewals</li></ul>
+<button class="btn ghost" data-plan="Annual Pass|₹399 / year">Get Annual</button></div>
+</div></div></section>
+
+<section><div class="wrap">
+<h2>Why people stay subscribed</h2>
+<div class="grid">
+<div class="card"><h3>A new drop every month</h3><p class="muted">Fresh designs tied to the lunar calendar, festivals and new and full moon nights.</p></div>
+<div class="card"><h3>One-click shielding</h3><p class="muted">Upload, tap, download. Under ten seconds for a post.</p></div>
+<div class="card"><h3>Shareable protection cards</h3><p class="muted">A small certificate-style card to post with your milestone.</p></div>
+<div class="card"><h3>Creator and business badges</h3><p class="muted">A consistent mark across your profile, stories and shop page.</p></div>
+</div></div></section>
+
+<section style="background:var(--bg2)"><div class="wrap">
+<h2>Ideas you can post today</h2>
+<div class="grid" id="uses"></div>
+</div></section>
+
+<section id="faq"><div class="wrap">
+<h2>First time? Start here</h2>
+<details><summary>Does a shield really protect me?</summary><p>No. Kavacham is cultural digital art and lifestyle fun. It carries a tradition many of us grew up with into your posts, but it does not promise any real-world outcome.</p></details>
+<details><summary>Are my photos uploaded anywhere?</summary><p>No. Your image is edited inside your browser and is never sent to a server.</p></details>
+<details><summary>Where can I use my shielded photo?</summary><p>Anywhere you share images: Instagram, WhatsApp, Facebook, Telegram, X, your shop page and more.</p></details>
+<details><summary>How do payments and cancellation work?</summary><p>Pay with UPI AutoPay or cards once billing is connected. Cancel before your next billing date from your account and you won’t be charged again.</p></details>
+<details><summary>What do I get each month?</summary><p>Fresh motifs tied to festivals and moon phases, plus your name or brand stamp on Pro and Annual plans.</p></details>
+</div></section>
+
+<footer id="legal"><div class="wrap">
+<div class="disc"><strong>Disclaimer.</strong> Kavacham.in is a hypothetical, cultural, digital-art and lifestyle concept offered for entertainment. It does not guarantee, and makes no claim of, any supernatural, financial, medical, legal or real-world outcome. Overlays are decorative graphics inspired by Indian folk traditions.</div>
+<p><a href="#" id="openTerms">Terms &amp; Privacy</a> &nbsp; · &nbsp; <span class="muted">Placeholder brand name. Replace before launch.</span></p>
+</div></footer>
+
+<dialog id="terms"><h3>Terms &amp; Privacy (template)</h3>
+<p class="muted" style="font-size:.9rem"><b>Nature of service.</b> Digital art and entertainment content only. No promise of protection from any real-world event.<br><b>Subscriptions.</b> Auto-renew until cancelled. Cancel from your account before the next billing date. Refund terms to be added by the operator.<br><b>Privacy.</b> Images in the generator are processed in your browser and are not uploaded. Payment data is handled by the payment gateway, not stored by us.<br><b>Liability.</b> Provided “as is”. Have a lawyer review this text before launch.</p>
+<button class="btn" data-close>Close</button></dialog>
+
+<dialog id="auth"><h3>Log in or sign up</h3>
+<p class="muted" style="font-size:.9rem">Enter your email and we’ll send a one-time login link. No password needed.</p>
+<label>Email<input type="email" id="email" autocomplete="email" placeholder="you@example.com"></label>
+<p id="authMsg" role="status" style="min-height:1.4em;margin:6px 0"></p>
+<button class="btn" id="sendLink">Email me a login link</button> <button class="btn ghost" data-close>Close</button></dialog>
+
+<dialog id="pay"><span class="demo">DEMO · NO REAL PAYMENT</span>
+<h3 id="payTitle" style="margin-top:10px"></h3>
+<div id="payBody"></div></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+/* ============ Helpers ============ */
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(t,ms=1800){const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),ms)}
+async function copy(text){
+  try{await navigator.clipboard.writeText(text)}catch(e){
+    const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();
+    try{document.execCommand('copy')}catch(_){}t.remove()}
+  toast('Copied')}
+
+/* ============ Monthly drop badge (simulated) ============ */
+const now=new Date(), mon=now.toLocaleString('en-IN',{month:'long',year:'numeric'});
+$('dropTitle').textContent=mon+' Kavacham Drop';
+$('dropSub').textContent='Subscribers get 4 new motifs this month, plus a Full Moon special.';
+
+/* ============ Generator ============ */
+const cv=$('cv'), ctx=cv.getContext('2d'); let img=null;
+const GOLD='#fdc921';
+
+/* Motifs are built from SVG path data (Path2D) in a 200x200 unit space
+   (radius 100), so every overlay stays razor-sharp at any size and in the PNG. */
+const PETAL=new Path2D('M0 0C22-26 22-64 0-86C-22-64-22-26 0 0Z');
+const STAR=new Path2D('M0-100L14-14L100 0L14 14L0 100L-14 14L-100 0L-14-14Z');
+const SPARK=new Path2D('M0-10C1-3 3-1 10 0C3 1 1 3 0 10C-1 3-3 1-10 0C-3-1-1-3 0-10Z');
+const SHIELD=new Path2D('M0-13L12-9V2C12 9 6 14 0 18C-6 14-12 9-12 2V-9Z');
+const HILITE=new Path2D('M-34-18A38 38 0 0 1 4-40');
+const INK='#0a0814', IVORY='#f3e9d2', RED='#d8432f';
+function disc(rad,col){ctx.fillStyle=col;ctx.beginPath();ctx.arc(0,0,rad,0,Math.PI*2);ctx.fill()}
+function ring(rad,w,col){ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();ctx.arc(0,0,rad,0,Math.PI*2);ctx.stroke()}
+function spin(n,fn){for(let i=0;i<n;i++){ctx.save();ctx.rotate(i*Math.PI*2/n);fn(i);ctx.restore()}}
+function motif(type,x,y,r){
+  ctx.save();ctx.translate(x,y);ctx.scale(r/100,r/100);ctx.lineCap='round';ctx.lineJoin='round';
+  if(type==='dot'){            // Classic Drishti Dot: kohl disc, beaded halo, gloss
+    ctx.fillStyle=GOLD;spin(20,()=>{ctx.beginPath();ctx.arc(0,-92,4,0,7);ctx.fill()});
+    ring(80,3,GOLD);ring(72,1.5,RED);
+    disc(60,INK);ring(60,2.5,GOLD);ring(36,1.5,RED);
+    const a=ctx.globalAlpha;ctx.globalAlpha=a*.7;ctx.strokeStyle=IVORY;ctx.lineWidth=5;ctx.stroke(HILITE);ctx.globalAlpha=a;
+  }else if(type==='folk'){     // Folk Kavacham: eight-point star over a double lotus
+    ring(96,2.5,GOLD);
+    ctx.save();ctx.scale(.94,.94);ctx.fillStyle='rgba(10,8,20,.82)';ctx.strokeStyle=GOLD;ctx.lineWidth=3;ctx.fill(STAR);ctx.stroke(STAR);ctx.restore();
+    spin(8,()=>{ctx.save();ctx.scale(.62,.62);ctx.fillStyle=RED;ctx.strokeStyle=INK;ctx.lineWidth=3;ctx.fill(PETAL);ctx.stroke(PETAL);ctx.restore()});
+    ctx.save();ctx.rotate(Math.PI/8);
+    spin(8,()=>{ctx.save();ctx.scale(.4,.4);ctx.fillStyle=GOLD;ctx.strokeStyle=INK;ctx.lineWidth=4;ctx.fill(PETAL);ctx.stroke(PETAL);ctx.restore()});
+    ctx.restore();
+    disc(12,IVORY);disc(5,INK);
+  }else if(type==='chakra'){   // Chakra Minimal: 24-spoke wheel with beaded rim
+    disc(98,'rgba(10,8,20,.4)');ring(92,6,GOLD);ring(78,2,GOLD);
+    ctx.fillStyle=GOLD;ctx.strokeStyle=GOLD;ctx.lineWidth=2.5;
+    spin(24,()=>{
+      ctx.beginPath();ctx.moveTo(0,-16);ctx.lineTo(0,-72);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(0,-76);ctx.lineTo(-4.5,-68);ctx.lineTo(4.5,-68);ctx.closePath();ctx.fill();
+      ctx.save();ctx.rotate(Math.PI/24);ctx.beginPath();ctx.arc(0,-85,2.6,0,7);ctx.fill();ctx.restore();
+    });
+    disc(15,GOLD);disc(6,INK);
+  }else{                       // Moon Edition: crescent, sparkles, thin double rim
+    disc(98,'rgba(10,8,20,.8)');ring(98,3,GOLD);ring(89,1,GOLD);
+    ctx.save();ctx.beginPath();ctx.rect(-200,-200,400,400);ctx.moveTo(80,-10);ctx.arc(28,-10,52,0,Math.PI*2,true);ctx.clip();
+    disc(62,GOLD);ctx.restore();
+    ctx.fillStyle=IVORY;
+    [[40,-14,1.7],[62,26,1],[-50,46,1.2]].forEach(([sx,sy,s])=>{ctx.save();ctx.translate(sx,sy);ctx.scale(s,s);ctx.fill(SPARK);ctx.restore()});
+  }
+  ctx.restore();
+}
+
+function render(){
+  const W=cv.width,H=cv.height;
+  if(img){ // cover-fit the uploaded image
+    const s=Math.max(W/img.width,H/img.height),w=img.width*s,h=img.height*s;
+    ctx.drawImage(img,(W-w)/2,(H-h)/2,w,h);
+  }else{   // sample placeholder scene
+    const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,'#ffe27a');g.addColorStop(1,'#ffb347');
+    ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='rgba(31,26,18,.8)';ctx.font='700 34px sans-serif';ctx.textAlign='center';
+    ctx.fillText('Drag and drop your photo here',W/2,H/2);
+  }
+  const r=W*$('size').value/200, m=r+28, p=$('pos').value;
+  const x=p==='c'?W/2:(p.includes('l')?m:W-m), y=p==='c'?H/2:(p.includes('t')?m:H-m);
+  ctx.globalAlpha=$('op').value/100; motif($('motif').value,x,y,r); ctx.globalAlpha=1;
+  const nm=$('name').value.trim(), st=$('stamp').checked;
+  if(nm||st){
+    const txt=(st?'Protected by Kavacham · ':'')+(nm||mon);
+    ctx.font='600 15px Poppins,sans-serif';ctx.textAlign='left';
+    const w=ctx.measureText(txt).width+46, bx=(W-w)/2, by=H-44;
+    ctx.fillStyle='rgba(10,8,20,.78)';ctx.beginPath();ctx.roundRect(bx,by,w,28,14);ctx.fill();
+    ctx.strokeStyle=GOLD;ctx.lineWidth=1.5;ctx.stroke();
+    ctx.save();ctx.translate(bx+17,by+14);ctx.scale(.7,.7);ctx.fillStyle=GOLD;ctx.fill(SHIELD);ctx.fillStyle=INK;ctx.beginPath();ctx.arc(0,0,3.5,0,7);ctx.fill();ctx.restore();
+    ctx.fillStyle='#f3e9d2';ctx.fillText(txt,bx+31,by+19.5);
+  }
+}
+['motif','pos','size','op','name','stamp'].forEach(i=>$(i).addEventListener('input',render));
+$('file').addEventListener('change',e=>{
+  const f=e.target.files[0]; if(!f)return;
+  const im=new Image(); im.onload=()=>{img=im;render()};
+  im.onerror=()=>toast('Could not read that image');
+  im.src=URL.createObjectURL(f);
+});
+$('dl').addEventListener('click',async()=>{
+  if(!skipGate&&!(await allowDownload()))return;
+  try{const a=document.createElement('a');a.download='kavacham-shielded.png';a.href=cv.toDataURL('image/png');a.click()}
+  catch(e){toast('Download blocked; right-click the image to save')}
+});
+/* ============ Share ============
+   One Share button. On phones (Chrome on Android, Safari on iPhone) it opens the system share sheet
+   with the image attached, so the person picks WhatsApp, Instagram, Facebook, Telegram, X or any
+   other app there. Where the browser cannot share files, the photo is saved and the caption copied. */
+const CAPTION='Shielded with Kavacham.in – a digital drishti for my post.';
+$('share').addEventListener('click',async()=>{
+  if(!(await allowDownload()))return;
+  cv.toBlob(async blob=>{
+    if(!blob){toast('Could not prepare the image');return}
+    const file=new File([blob],'kavacham-shielded.png',{type:'image/png'});
+    try{
+      if(navigator.canShare&&navigator.canShare({files:[file]})){
+        await navigator.share({files:[file],title:'Kavacham',text:CAPTION});return}
+    }catch(e){if(e&&e.name==='AbortError')return}   // person closed the share sheet
+    // Fallback: save the photo and copy the caption so both can be pasted into any app
+    skipGate=true;$('dl').click();skipGate=false;
+    await copy(CAPTION);
+    toast('Photo saved and caption copied. Attach it in any app.',5000);
+  },'image/png');
+});
+
+/* Drag and drop: drop on the dashed box or straight onto the preview */
+function dropTarget(el){
+  ['dragenter','dragover'].forEach(t=>el.addEventListener(t,e=>{e.preventDefault();el.classList.add('over')}));
+  ['dragleave','drop'].forEach(t=>el.addEventListener(t,e=>{e.preventDefault();el.classList.remove('over')}));
+  el.addEventListener('drop',e=>{
+    const f=e.dataTransfer&&e.dataTransfer.files[0]; if(!f)return;
+    if(!f.type.startsWith('image/')){toast('Please drop an image file');return}
+    try{const dt=new DataTransfer();dt.items.add(f);$('file').files=dt.files;$('file').dispatchEvent(new Event('change'))}
+    catch(err){toast('Drag and drop is not supported here. Click to browse.')}
+  });
+}
+dropTarget($('dz'));dropTarget(document.querySelector('.stage'));
+['dragover','drop'].forEach(t=>window.addEventListener(t,e=>e.preventDefault()));  // stop the browser opening a dropped file
+
+render();
+
+/* ============ Shop badge snippet ============ */
+function badge(){
+  const n=esc($('shop').value||'Your Shop');
+  return `<!-- Kavacham Protected Badge -->
+<a href="https://kavacham.in" rel="noopener" style="display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:#1f1a12;color:#fff6dc;font:600 13px sans-serif;text-decoration:none;border:1.5px solid #fdc921">
+<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="none" stroke="#fdc921"/><circle cx="10" cy="10" r="4" fill="#fdc921"/></svg>
+${n} · Kavacham protected</a>`;
+}
+function snip(){const h=badge();$('code').value=h;$('bprev').innerHTML=h}
+$('shop').addEventListener('input',snip);snip();
+$('copyCode').onclick=()=>copy($('code').value);
+
+/* ============ Use cases ============ */
+const uses=[
+ ['New car or bike','Reel idea: Slow pan of the new ride, drishti dot slaps onto the bumper. Caption: “New ride, good vibes, shield on.”'],
+ ['Housewarming','Reel idea: Door garland, lamp lit, shield stamp fades onto the house photo. Caption: “Home sweet home, good vibes only.”'],
+ ['Baby and family','Post idea: Photo with a tiny kohl dot in the corner. Caption: “The modern black dot of love.”'],
+ ['Shop launch','Story idea: Product reveal with a “Protected” badge. Caption: “Launch day, shield on. Open now!”'],
+ ['Reels and creators','Reel idea: Before and after, plain thumbnail vs shielded thumbnail. Caption: “Posting without my digital drishti? Never.”']];
+$('uses').innerHTML=uses.map(([t,h],i)=>`<div class="card"><h3>${t}</h3><div class="hook">${h}</div><button class="btn ghost small" data-hook="${i}">Copy hook</button></div>`).join('');
+$('uses').addEventListener('click',e=>{const i=e.target.dataset.hook;if(i!==undefined)copy(uses[i][1])});
+
+/* ============ Checkout modal (frontend demo, no gateway) ============ */
+const pay=$('pay');
+document.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>{
+  if(!demo&&!user){toast('Log in first, then pick your plan');$('auth').showModal();return}
+  const [name,price]=b.dataset.plan.split('|');
+  $('payTitle').textContent=name+' · '+price;
+  $('payBody').innerHTML=`<p class="muted" style="font-size:.9rem">This is a demo of a UPI AutoPay mandate. No money moves until Razorpay keys are connected.</p>
+  <label>UPI ID<input type="text" id="upi" placeholder="name@bank" autocomplete="off"></label>
+  <p id="err" style="color:var(--red);margin:6px 0;min-height:1.4em"></p>
+  <button class="btn" id="auth">Authorize mandate</button> <button class="btn ghost" data-close>Cancel</button>`;
+  pay.showModal();
+  $('auth').onclick=()=>{
+    if(!/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test($('upi').value.trim())){$('err').textContent='Enter a valid UPI ID, like name@okbank.';return}
+    $('payBody').innerHTML=`<p><strong>Mandate authorized (simulated).</strong></p><p class="muted">In production this step is where Razorpay Checkout returns a subscription_id and your webhook unlocks the plan.</p><button class="btn" data-close>Done</button>`;
+  };
+});
+/* ============ Login + plan access (Supabase) ============
+   1. Create a free Supabase project and run supabase_setup.sql in its SQL editor.
+   2. Paste the Project URL and the anon public key below. The anon key is safe in the page;
+      row-level security in the database is what protects the data.
+   3. In Supabase > Authentication > URL Configuration, add your site URL.
+   Leave both blank to run in demo mode: no login, nothing locked.
+   Plans: free 2 downloads/month, basic 10/month, pro and annual unlimited + Moon motif + name tag. */
+const SUPABASE_URL='https://aodgcbpjzjmzxbcmujsg.supabase.co', SUPABASE_ANON_KEY='sb_publishable_fQ7uxU3ZTz0LcXqXOeF0SQ_C7LOWb0Z';
+const demo=!(SUPABASE_URL&&SUPABASE_ANON_KEY);
+let sb=null,user=null,plan='free',skipGate=false;
+const isPro=()=>demo||plan==='pro'||plan==='annual';
+function applyPlanUI(){
+  const pro=isPro();
+  document.querySelector('#motif option[value=moon]').disabled=!pro;
+  $('name').disabled=!pro;$('name').placeholder=pro?'e.g. Anu’s Bakes':'Name tag is a Pro feature';
+  if(!pro){$('name').value='';if($('motif').value==='moon')$('motif').value='dot';render()}
+  $('login').textContent=user?'Log out · '+plan[0].toUpperCase()+plan.slice(1):'Log in';
+}
+async function loadPlan(){
+  plan='free';
+  if(user){
+    const {data}=await sb.from('entitlements').select('plan,valid_until').maybeSingle();
+    if(data&&(data.plan==='free'||(data.valid_until&&new Date(data.valid_until)>new Date())))plan=data.plan;
+  }
+  applyPlanUI();
+}
+if(!demo&&window.supabase){
+  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+  // setTimeout avoids calling Supabase from inside its own auth callback
+  sb.auth.onAuthStateChange((_e,s)=>{user=s?s.user:null;setTimeout(async()=>{await loadPlan();if(user&&$('auth').open)$('auth').close()},0)});
+}
+$('login').addEventListener('click',async()=>{
+  if(user){await sb.auth.signOut();toast('Logged out');return}
+  $('authMsg').textContent=demo?'Login is not connected yet. Add your Supabase URL and key at the top of this script.':'';
+  $('sendLink').disabled=demo;$('auth').showModal();
+});
+$('sendLink').addEventListener('click',async()=>{
+  const email=$('email').value.trim();
+  if(!/^\S+@\S+\.\S+$/.test(email)){$('authMsg').textContent='Enter a valid email address.';return}
+  $('authMsg').textContent='Sending…';
+  if(!sb){$('authMsg').textContent='Could not connect. Check your internet and try again.';return}
+  const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});
+  $('authMsg').textContent=error?'Could not send the link: '+error.message:'Check your inbox for the login link.';
+});
+/* Counts one download against the monthly limit (done in the database, see use_shield()) */
+async function allowDownload(){
+  if(demo||skipGate)return true;
+  if(!user){toast('Log in to download');$('auth').showModal();return false}
+  if(plan==='pro'||plan==='annual')return true;
+  const {data,error}=await sb.rpc('use_shield');
+  if(error){toast('Could not check your plan. Try again.');return false}
+  if(!data.ok){toast('Monthly limit reached. Upgrade for more.');location.hash='plans';return false}
+  return true;
+}
+applyPlanUI();
+
+/* ============ Theme toggle: Auto / Day / Night ============ */
+const modes=['light','dark'];let mi=0;
+$('theme').addEventListener('click',()=>{
+  mi=(mi+1)%2;const m=modes[mi];
+  document.documentElement.dataset.theme=m;
+  $('theme').textContent=m==='light'?'Day':'Night';
+});
+/* ============ Dialog controls ============ */
+document.addEventListener('click',e=>{if(e.target.closest('[data-close]'))e.target.closest('dialog').close()});
+$('openTerms').onclick=e=>{e.preventDefault();$('terms').showModal()};
+
+/* ============ Installable app (PWA) ============
+   Android/desktop Chrome and Edge fire beforeinstallprompt; iPhone Safari has no prompt,
+   so we show the Add to Home Screen hint instead. */
+if('serviceWorker' in navigator && location.protocol==='https:'){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+let installEvt=null;
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+if(!standalone){
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e});
+  $('install').hidden=false;
+}
+$('install').addEventListener('click',async()=>{
+  if(installEvt){installEvt.prompt();await installEvt.userChoice;installEvt=null;$('install').hidden=true}
+  else if(/iphone|ipad|ipod/i.test(navigator.userAgent))toast('Tap the Share icon, then Add to Home Screen',6000);
+  else toast('Open this page in Chrome, tap the \u22ee menu, then choose Install app',7000);
+});
+window.addEventListener('appinstalled',()=>{$('install').hidden=true;toast('App installed')});
+</script>
+
+<!--
+GO-LIVE CHECKLIST
+1. Razorpay dashboard: KYC, enable Subscriptions, create 3 Plans (monthly 49, monthly 99, yearly 399).
+2. Backend (Node/Python): POST /subscribe creates a Razorpay subscription with plan_id; return subscription_id.
+3. Replace the demo "Authorize mandate" with Razorpay Checkout.js using that subscription_id and key_id.
+4. Webhook /rzp-webhook: verify signature, then handle subscription.activated, .charged, .halted, .cancelled.
+5. Add auth (email OTP) and an entitlements table (user, plan, valid_until) to gate Pro features and caps.
+6. Replace the brand name, add contact and refund pages, get terms reviewed, then deploy (Netlify, Vercel or Cloudflare Pages).
+-->
+</body>
+</html>
